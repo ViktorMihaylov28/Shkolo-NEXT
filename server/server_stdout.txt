@@ -1,0 +1,2 @@
+Local Supabase API running on http://localhost:3001
+Point VITE_SUPABASE_URL to http://localhost:3001

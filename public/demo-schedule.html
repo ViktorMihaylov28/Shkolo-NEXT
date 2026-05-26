@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Демо: Разделяне на групи в класа</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1, h2, h3 { color: #1a1a1a; }
+    .card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-secondary { background: #e5e7eb; color: #374151; }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-danger { background: #dc2626; color: white; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; font-size: 14px; }
+    th { background: #f9fafb; font-weight: 600; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+    .form-group select, .form-group input { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%; max-width: 300px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+    .badge-orange { background: #ffedd5; color: #9a3412; }
+    .period-cell { min-width: 120px; }
+    .student-info { background: #f0f9ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab { padding: 8px 16px; border: 1px solid #d1d5db; background: white; cursor: pointer; border-radius: 6px; }
+    .tab.active { background: #2563eb; color: white; border-color: #2563eb; }
+    .group-indicator { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    .group-1 { background: #3b82f6; }
+    .group-2 { background: #8b5cf6; }
+    .schedule-item { margin-bottom: 8px; padding: 8px; border-radius: 6px; border-left: 4px solid; background: #f9fafb; }
+    .schedule-item.whole { border-left-color: #3b82f6; }
+    .schedule-item.group-mode { border-left-color: #8b5cf6; }
+    .radio-group { display: flex; gap: 15px; margin-bottom: 15px; }
+    .radio-item { display: flex; align-items: center; gap: 5px; }
+    .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    // ===== ПРИМЕРНИ ДАННИ =====
+    const STUDENTS = [
+      ...Array.from({length: 13}, (_, i) => ({ id: `s-${i+1}`, name: `Ученик ${i+1}`, group: 1 }),
+      ...Array.from({length: 13}, (_, i) => ({ id: `s-${i+14}`, name: `Ученик ${i+14}`, group: 2 })),
+    ];
+
+    const SUBJECTS = [
+      { id: 'math', name: 'Математика', color: '#3b82f6' },
+      { id: 'phys', name: 'Физика', color: '#ef4444' },
+      { id: 'chem', name: 'Химия', color: '#10b981' },
+      { id: 'bio', name: 'Биология', color: '#f59e0b' },
+      { id: 'inf', name: 'Информатика', color: '#8b5cf6' },
+      { id: 'geo', name: 'География', color: '#06b6d4' },
+      { id: 'hist', name: 'История', color: '#f97316' },
+      { id: 'eng', name: 'Английски', color: '#ec4899' },
+    ];
+
+    const TEACHERS = [
+      { id: 't1', name: 'Г-н Иванов' },
+      { id: 't2', name: 'Г-жа Петрова' },
+      { id: 't3', name: 'Г-н Георгиев' },
+      { id: 't4', name: 'Г-жа Николова' },
+    ];
+
+    const DAYS = ['Понеделник', 'Вторник', 'Сряда', 'Четвъртък', 'Петък'];
+    const PERIODS = [1, 2, 3, 4, 5, 6, 7];
+
+    // Примерен час за цял клас
+    const EXAMPLE_SCHEDULE = [
+      { 
+        id: 1, day: 0, period: 1, mode: 'whole', 
+        subject: 'math', teacher: 't1', room: '201'
+      },
+      { 
+        id: 2, day: 0, period: 2, mode: 'groups', 
+        groups: [
+          { group: 1, subject: 'phys', teacher: 't1', room: '201' },
+          { group: 2, subject: 'inf', teacher: 't3', room: '305' },
+        ]
+      },
+      { 
+        id: 3, day: 0, period: 3, mode: 'whole', 
+        subject: 'chem', teacher: 't2', room: '202'
+      },
+      { 
+        id: 4, day: 1, period: 1, mode: 'groups', 
+        groups: [
+          { group: 1, subject: 'bio', teacher: 't2', room: '202' },
+          { group: 2, subject: 'math', teacher: 't1', room: '201' },
+        ]
+      },
+      { 
+        id: 5, day: 1, period: 2, mode: 'whole', 
+        subject: 'hist', teacher: 't4', room: '205'
+      },
+    ];
+
+    // ===== КОМПОНЕНТ =====
+    function App() {
+      const [currentStudent, setCurrentStudent] = useState(STUDENTS[0]); // По подразбиране ученик 1 (група 1)
+      const [schedule, setSchedule] = useState(EXAMPLE_SCHEDULE);
+      const [showAddForm, setShowAddForm] = useState(false);
+      const [addForm, setAddForm] = useState({
+        day: '0',
+        period: '1',
+        mode: 'whole', // whole или groups
+        // За цял клас
+        subject: 'math',
+        teacher: 't1',
+        room: '201',
+        // За групи
+        group1Subject: 'phys',
+        group1Teacher: 't1',
+        group1Room: '201',
+        group2Subject: 'inf',
+        group2Teacher: 't3',
+        group2Room: '305',
+      });
+
+      // Филтриране на часовете за текущия ученик
+      const filteredSchedule = useMemo(() => {
+        return schedule.map(item => {
+          if (item.mode === 'whole') {
+            return { ...item, visible: true, displayGroups: null };
+          } else {
+            // Показваме само групата на ученика
+            const groupData = item.groups.find(g => g.group === currentStudent.group);
+            return { 
+              ...item, 
+              visible: true, 
+              displayGroups: [groupData] // Само групата на ученика
+            };
+          }
+        }).filter(item => item.visible);
+      }, [schedule, currentStudent]);
+
+      // Групиране по ден и час за таблицата
+      const grid = useMemo(() => {
+        const g = {};
+        DAYS.forEach((_, dayIdx) => {
+          g[dayIdx] = {};
+          PERIODS.forEach(p => {
+            g[dayIdx][p] = filteredSchedule.filter(
+              s => s.day === dayIdx && s.period === p
+            );
+          });
+        });
+        return g;
+      }, [filteredSchedule]);
+
+      const addSchedule = () => {
+        const newItem = {
+          id: Date.now(),
+          day: parseInt(addForm.day),
+          period: parseInt(addForm.period),
+          mode: addForm.mode,
+        };
+
+        if (addForm.mode === 'whole') {
+          newItem.subject = addForm.subject;
+          newItem.teacher = addForm.teacher;
+          newItem.room = addForm.room;
+        } else {
+          newItem.groups = [
+            { group: 1, subject: addForm.group1Subject, teacher: addForm.group1Teacher, room: addForm.group1Room },
+            { group: 2, subject: addForm.group2Subject, teacher: addForm.group2Teacher, room: addForm.group2Room },
+          ];
+        }
+
+        setSchedule([...schedule, newItem]);
+        setShowAddForm(false);
+        setAddForm({
+          day: '0', period: '1', mode: 'whole',
+          subject: 'math', teacher: 't1', room: '201',
+          group1Subject: 'phys', group1Teacher: 't1', group1Room: '201',
+          group2Subject: 'inf', group2Teacher: 't3', group2Room: '305',
+        });
+      };
+
+      const deleteSchedule = (id) => {
+        setSchedule(schedule.filter(s => s.id !== id));
+      };
+
+      return (
+        <div className="container">
+          <h1>📅 Демо: Разделяне на групи в класа (11Б)</h1>
+          <p style={{color: '#666', marginBottom: '20px'}}>
+            Демонстрация на система, която позволява в един клас едновременно да се провеждат часове за различни групи ученици.
+            <br/>
+            <strong>Група 1:</strong> Ученици 1-13 | <strong>Група 2:</strong> Ученици 14-26
+          </p>
+
+          {/* Избор на ученик */}
+          <div className="student-info">
+            <h3>👤 Избор на ученик (симулация на вход)</h3>
+            <div style={{display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap'}}>
+              {STUDENTS.map(s => (
+                <button
+                  key={s.id}
+                  className={`btn ${currentStudent.id === s.id ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setCurrentStudent(s)}
+                >
+                  <span className="group-indicator" style={{background: s.group === 1 ? '#3b82f6' : '#8b5cf6'}}></span>
+                  {s.name} (Група {s.group})
+                </button>
+              ))}
+            </div>
+            <p style={{marginTop: '10px', fontSize: '14px', color: '#666'}}>
+              Текущ ученик: <strong>{currentStudent.name}</strong> | Група: <strong>{currentStudent.group}</strong>
+              <br/>
+              {currentStudent.group === 1 
+                ? 'Виждате часовете за Група 1 (ученици 1-13)' 
+                : 'Виждате часовете за Група 2 (ученици 14-26)'}
+            </p>
+          </div>
+
+          {/* Бутон за добавяне */}
+          <div className="card">
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+              <h2>📋 Седмична програма</h2>
+              <button className="btn btn-primary" onClick={() => setShowAddForm(true)}>
+                + Добави час
+              </button>
+            </div>
+
+            {/* Таблица с програмата */}
+            <table>
+              <thead>
+                <tr>
+                  <th>Час</th>
+                  {DAYS.map((d, idx) => <th key={idx}>{d}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {PERIODS.map(p => (
+                  <tr key={p}>
+                    <td style={{fontWeight: '600'}}>{p}. час</td>
+                    {DAYS.map((_, dayIdx) => (
+                      <td key={dayIdx} className="period-cell">
+                        {(grid[dayIdx]?.[p] || []).map(item => (
+                          <div key={item.id} className={`schedule-item ${item.mode === 'whole' ? 'whole' : 'group-mode'}`}>
+                            <div style={{marginBottom: '4px', fontWeight: '600'}}>
+                              {item.mode === 'whole' ? (
+                                <>
+                                  {SUBJECTS.find(s => s.id === item.subject)?.name}
+                                  <span className="badge badge-blue" style={{marginLeft: '5px'}}>Цял клас</span>
+                                </>
+                              ) : (
+                                <>
+                                  {SUBJECTS.find(s => s.id === item.displayGroups?.[0]?.subject)?.name || '—'}
+                                  <span className="badge badge-purple" style={{marginLeft: '5px'}}>Група {currentStudent.group}</span>
+                                </>
+                              )}
+                            </div>
+                            <div style={{color: '#666', fontSize: '12px'}}>
+                              {item.mode === 'whole' ? (
+                                <>
+                                  {TEACHERS.find(t => t.id === item.teacher)?.name}
+                                  <br/>
+                                  Стя: {item.room}
+                                </>
+                              ) : (
+                                <>
+                                  {TEACHERS.find(t => t.id === item.displayGroups?.[0]?.teacher)?.name || '—'}
+                                  <br/>
+                                  Стя: {item.displayGroups?.[0]?.room || '—'}
+                                </>
+                              )}
+                            </div>
+                            <button 
+                              className="btn btn-danger btn-sm" 
+                              style={{marginTop: '4px'}}
+                              onClick={() => deleteSchedule(item.id)}
+                            >
+                              Изтрий
+                            </button>
+                          </div>
+                        ))}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Модал за добавяне на час */}
+          {showAddForm && (
+            <div className="card" style={{border: '2px solid #2563eb'}}>
+              <h2>➕ Добави нов час</h2>
+              
+              <div className="form-group">
+                <label>Ден</label>
+                <select 
+                  value={addForm.day} 
+                  onChange={e => setAddForm({...addForm, day: e.target.value})}
+                >
+                  {DAYS.map((d, idx) => <option key={idx} value={idx}>{d}</option>)}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Учебен час</label>
+                <select 
+                  value={addForm.period} 
+                  onChange={e => setAddForm({...addForm, period: e.target.value})}
+                >
+                  {PERIODS.map(p => <option key={p} value={p}>{p}. час</option>)}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Режим</label>
+                <div className="radio-group">
+                  <div className="radio-item">
+                    <input 
+                      type="radio" 
+                      id="whole" 
+                      name="mode" 
+                      checked={addForm.mode === 'whole'} 
+                      onChange={() => setAddForm({...addForm, mode: 'whole'})}
+                    />
+                    <label htmlFor="whole">👥 Цял клас (всички заедно)</label>
+                  </div>
+                  <div className="radio-item">
+                    <input 
+                      type="radio" 
+                      id="groups" 
+                      name="mode" 
+                      checked={addForm.mode === 'groups'} 
+                      onChange={() => setAddForm({...addForm, mode: 'groups'})}
+                    />
+                    <label htmlFor="groups">👥👥 По групи (разделно)</label>
+                  </div>
+                </div>
+              </div>
+
+              {addForm.mode === 'whole' ? (
+                <>
+                  <h3 style={{fontSize: '16px', marginTop: '15px'}}>👥 Цял клас (всички ученици)</h3>
+                  <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px'}}>
+                    <div className="form-group">
+                      <label>Предмет</label>
+                      <select 
+                        value={addForm.subject} 
+                        onChange={e => setAddForm({...addForm, subject: e.target.value})}
+                      >
+                        {SUBJECTS.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Учител</label>
+                      <select 
+                        value={addForm.teacher} 
+                        onChange={e => setAddForm({...addForm, teacher: e.target.value})}
+                      >
+                        {TEACHERS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Стая</label>
+                      <input 
+                        value={addForm.room} 
+                        onChange={e => setAddForm({...addForm, room: e.target.value})}
+                        placeholder="напр. 201"
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h3 style={{fontSize: '16px', marginTop: '15px'}}>👥 Група 1 (ученици 1-13)</h3>
+                  <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px'}}>
+                    <div className="form-group">
+                      <label>Предмет</label>
+                      <select 
+                        value={addForm.group1Subject} 
+                        onChange={e => setAddForm({...addForm, group1Subject: e.target.value})}
+                      >
+                        {SUBJECTS.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Учител</label>
+                      <select 
+                        value={addForm.group1Teacher} 
+                        onChange={e => setAddForm({...addForm, group1Teacher: e.target.value})}
+                      >
+                        {TEACHERS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Стая</label>
+                      <input 
+                        value={addForm.group1Room} 
+                        onChange={e => setAddForm({...addForm, group1Room: e.target.value})}
+                        placeholder="напр. 201"
+                      />
+                    </div>
+                  </div>
+
+                  <h3 style={{fontSize: '16px', marginTop: '15px'}}>👥 Група 2 (ученици 14-26)</h3>
+                  <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px'}}>
+                    <div className="form-group">
+                      <label>Предмет</label>
+                      <select 
+                        value={addForm.group2Subject} 
+                        onChange={e => setAddForm({...addForm, group2Subject: e.target.value})}
+                      >
+                        {SUBJECTS.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Учител</label>
+                      <select 
+                        value={addForm.group2Teacher} 
+                        onChange={e => setAddForm({...addForm, group2Teacher: e.target.value})}
+                      >
+                        {TEACHERS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Стая</label>
+                      <input 
+                        value={addForm.group2Room} 
+                        onChange={e => setAddForm({...addForm, group2Room: e.target.value})}
+                        placeholder="напр. 305"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div style={{display: 'flex', gap: '10px', marginTop: '20px'}}>
+                <button className="btn btn-success" onClick={addSchedule}>💾 Запази</button>
+                <button className="btn btn-secondary" onClick={() => setShowAddForm(false)}>Отказ</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Рендериране
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

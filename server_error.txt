@@ -1,0 +1,5 @@
+WARNING: DB_PASSWORD not set in environment. Using default password. Set DB_PASSWORD in .env for production.
+DATABASE ERROR: 
+Ensure PostgreSQL is running on localhost:5432
+Ensure database 'school_hub' exists and user 'postgres' has access
+Import schema: psql -U postgres -d school_hub -f bazadanni_clean.sql

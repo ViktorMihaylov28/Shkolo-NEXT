@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================================================
+   Школо-стил дизайн система
+   Палитра: синьо / бяло / сиво. Чисто, образователно, доверително.
+   Всички цветове са HSL.
+   ======================================================================== */
+
+@layer base {
+  :root {
+    /* Surfaces */
+    --background: 210 40% 98%;
+    --foreground: 217 33% 17%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 217 33% 17%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 217 33% 17%;
+
+    /* Brand blue (Shkolo-вдъхновено) */
+    --primary: 214 88% 45%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 214 95% 93%;
+    --primary-glow: 214 95% 60%;
+
+    --secondary: 214 32% 95%;
+    --secondary-foreground: 217 33% 17%;
+
+    --muted: 214 25% 95%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 214 95% 93%;
+    --accent-foreground: 214 88% 35%;
+
+    /* Status colors */
+    --success: 142 71% 42%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Grade colors */
+    --grade-excellent: 142 71% 42%;  /* 6 */
+    --grade-good: 160 64% 43%;       /* 5 */
+    --grade-average: 38 92% 50%;     /* 4 */
+    --grade-poor: 25 95% 53%;        /* 3 */
+    --grade-fail: 0 72% 51%;         /* 2 */
+
+    --border: 214 25% 90%;
+    --input: 214 25% 90%;
+    --ring: 214 88% 45%;
+
+    --radius: 0.75rem;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(214 88% 45%), hsl(214 95% 60%));
+    --gradient-subtle: linear-gradient(180deg, hsl(214 40% 98%), hsl(214 30% 95%));
+    --gradient-hero: linear-gradient(135deg, hsl(214 88% 45%) 0%, hsl(220 90% 56%) 50%, hsl(230 85% 60%) 100%);
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(214 50% 20% / 0.05);
+    --shadow-md: 0 4px 12px -2px hsl(214 50% 20% / 0.08);
+    --shadow-lg: 0 10px 30px -10px hsl(214 88% 45% / 0.25);
+    --shadow-glow: 0 0 40px hsl(214 95% 60% / 0.35);
+
+    /* Sidebar */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 217 33% 30%;
+    --sidebar-primary: 214 88% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 214 95% 96%;
+    --sidebar-accent-foreground: 214 88% 35%;
+    --sidebar-border: 214 25% 92%;
+    --sidebar-ring: 214 88% 45%;
+  }
+
+  .dark {
+    --background: 222 47% 8%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 214 95% 60%;
+    --primary-foreground: 222 47% 8%;
+    --primary-soft: 214 50% 20%;
+    --primary-glow: 214 95% 70%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 20%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 217 33% 20%;
+    --input: 217 33% 20%;
+    --ring: 214 95% 60%;
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 210 40% 90%;
+    --sidebar-primary: 214 95% 60%;
+    --sidebar-primary-foreground: 222 47% 8%;
+    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217 33% 17%;
+    --sidebar-ring: 214 95% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer utilities {
+  .gradient-primary { background: var(--gradient-primary); }
+  .gradient-hero { background: var(--gradient-hero); }
+  .gradient-subtle { background: var(--gradient-subtle); }
+  .shadow-glow { box-shadow: var(--shadow-glow); }
+  .shadow-elegant { box-shadow: var(--shadow-lg); }
+}
